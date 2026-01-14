@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Details | Secure Checkout</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        /* Header Styles */
+        .header {
+            background: linear-gradient(to right, #2c3e50, #4a6491);
+            color: white;
+            padding: 30px 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 15px;
+        }
+
+        /* Content Layout */
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            padding: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                padding: 30px;
+            }
+        }
+
+        /* Section Titles */
+        .section-title {
+            font-size: 20px;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eaeaea;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: #4a6491;
+        }
+
+        /* Form Styles */
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #444;
+            font-size: 14px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e1e5eb;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: #f8f9fa;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #4a6491;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(74, 100, 145, 0.1);
+        }
+
+        /* Card Icons */
+        .card-icons {
+            position: absolute;
+            right: 15px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 25px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            border: 1px solid #ddd;
+            background: white;
+            opacity: 0.3;
+            transition: all 0.3s;
+            overflow: hidden;
+        }
+
+        .card-icon.active {
+            opacity: 1;
+            border-color: #4a6491;
+            transform: scale(1.1);
+        }
+
+        .card-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 3px;
+        }
+
+        /* Expiry and CVV */
+        .expiry-cvv {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* Pay Now Button */
+        .pay-now-btn {
+            grid-column: 1 / -1;
+            background: linear-gradient(to right, #27ae60, #2ecc71);
+            color: white;
+            border: none;
+            padding: 18px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .pay-now-btn:hover:not(:disabled) {
+            background: linear-gradient(to right, #219653, #27ae60);
+            transform: translateY(-2px);
+            box-shadow: 0 7px 15px rgba(39, 174, 96, 0.3);
+        }
+
+        .pay-now-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Footer */
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            border-top: 1px solid #eaeaea;
+            flex-wrap: wrap;
+        }
+
+        .footer-logo {
+            height: 25px;
+            filter: grayscale(100%);
+            opacity: 0.7;
+            transition: all 0.3s;
+        }
+
+        .footer-logo:hover {
+            filter: grayscale(0%);
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        /* Error Messages */
+        .error {
+            color: #e74c3c;
+            font-size: 13px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        input.invalid {
+            border-color: #e74c3c;
+        }
+
+        /* Status Message */
+        .status-message {
+            display: none;
+            background: #fff8e1;
+            border-left: 5px solid #ffb300;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            grid-column: 1 / -1;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .status-message h3 {
+            color: #d84315;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .status-message p {
+            color: #5d4037;
+            line-height: 1.5;
+        }
+
+        /* Loading Spinner */
+        .loading {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 600px) {
+            .content {
+                padding: 20px;
+            }
+            
+            .header {
+                padding: 25px 20px;
+            }
+            
+            .header h1 {
+                font-size: 24px;
+            }
+            
+            .footer {
+                gap: 20px;
+            }
+            
+            .footer-logo {
+                height: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-lock"></i> Payment Details</h1>
+            <p>Enter your payment information securely</p>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content">
+            <!-- Card Information Section -->
+            <div>
+                <h2 class="section-title"><i class="fas fa-credit-card"></i> Card Information</h2>
+                
+                <div class="input-group">
+                    <label for="cardNumber">Card Number</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19">
+                        <div class="card-icons">
+                            <div class="card-icon" id="visaIcon">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/5/5e/Visa_Inc._logo.svg" alt="Visa">
+                            </div>
+                            <div class="card-icon" id="mastercardIcon">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg" alt="Mastercard">
+                            </div>
+                            <div class="card-icon" id="amexIcon">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/3/30/American_Express_logo.svg" alt="American Express">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="error" id="cardNumberError">Please enter a valid 16-digit card number</div>
+                </div>
+
+                <div class="expiry-cvv">
+                    <div class="input-group">
+                        <label for="expiryDate">Expiry Date (MM/YY)</label>
+                        <input type="text" id="expiryDate" placeholder="MM/YY" maxlength="5">
+                        <div class="error" id="expiryError">Please enter a valid expiry date</div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="cvv">CVV</label>
+                        <input type="password" id="cvv" placeholder="123" maxlength="4">
+                        <div class="error" id="cvvError">Please enter a valid 3-4 digit CVV</div>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="cardholderName">Cardholder Name</label>
+                    <input type="text" id="cardholderName" placeholder="John Doe">
+                    <div class="error" id="nameError">Please enter the cardholder name</div>
+                </div>
+            </div>
+
+            <!-- Billing Details Section -->
+            <div>
+                <h2 class="section-title"><i class="fas fa-map-marker-alt"></i> Billing Details</h2>
+                
+                <div class="input-group">
+                    <label for="street">Street Address</label>
+                    <input type="text" id="street" placeholder="123 Main Street">
+                    <div class="error" id="streetError">Please enter your street address</div>
+                </div>
+
+                <div class="input-group">
+                    <label for="city">City</label>
+                    <input type="text" id="city" placeholder="New York">
+                    <div class="error" id="cityError">Please enter your city</div>
+                </div>
+
+                <div class="expiry-cvv">
+                    <div class="input-group">
+                        <label for="state">State</label>
+                        <input type="text" id="state" placeholder="NY">
+                        <div class="error" id="stateError">Please enter your state</div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="zip">ZIP Code</label>
+                        <input type="text" id="zip" placeholder="10001">
+                        <div class="error" id="zipError">Please enter a valid ZIP code</div>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="country">Country</label>
+                    <select id="country">
+                        <option value="">Select Country</option>
+                        <option value="US">United States</option>
+                        <option value="CA">Canada</option>
+                        <option value="UK">United Kingdom</option>
+                        <option value="AU">Australia</option>
+                        <option value="DE">Germany</option>
+                        <option value="FR">France</option>
+                    </select>
+                    <div class="error" id="countryError">Please select your country</div>
+                </div>
+
+                <div class="input-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="john.doe@example.com">
+                    <div class="error" id="emailError">Please enter a valid email address</div>
+                </div>
+            </div>
+
+            <!-- Status Message -->
+            <div class="status-message" id="statusMessage">
+                <h3><i class="fas fa-exclamation-triangle"></i> Booking on Hold</h3>
+                <p>Thanks for entering your details. Please contact your agent for payment verification.</p>
+            </div>
+
+            <!-- Pay Now Button -->
+            <button id="payNowBtn" class="pay-now-btn">
+                <span id="btnText">Pay Now</span>
+                <div class="loading" id="loadingSpinner"></div>
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/5/5e/Visa_Inc._logo.svg" alt="Visa" class="footer-logo">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg" alt="Mastercard" class="footer-logo">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/3/30/American_Express_logo.svg" alt="American Express" class="footer-logo">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/b/b5/PayPal.svg" alt="PayPal" class="footer-logo">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/b/ba/Stripe_Logo%2C_revised_2016.svg" alt="Stripe" class="footer-logo">
+        </div>
+    </div>
+
+    <script>
+        // Card brand detection function
+        function detectCardBrand(cardNumber) {
+            const cleaned = cardNumber.replace(/\s/g, '');
+            
+            // Reset all icons
+            document.querySelectorAll('.card-icon').forEach(icon => {
+                icon.classList.remove('active');
+            });
+            
+            if (cleaned.length < 2) return null;
+            
+            const firstTwo = cleaned.substring(0, 2);
+            const firstDigit = cleaned.charAt(0);
+            
+            // Visa: starts with 4
+            if (firstDigit === '4') {
+                return 'visa';
+            }
+            // Mastercard: starts with 51-55 or 2221-2720
+            else if (/^5[1-5]/.test(cleaned) || /^2[2-7]/.test(firstTwo)) {
+                return 'mastercard';
+            }
+            // American Express: starts with 34 or 37
+            else if (/^3[47]/.test(cleaned)) {
+                return 'amex';
+            }
+            
+            return null;
+        }
+
+        // Format card number with spaces
+        function formatCardNumber(value) {
+            const cleaned = value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+            const parts = [];
+            
+            for (let i = 0; i < cleaned.length; i += 4) {
+                parts.push(cleaned.substring(i, i + 4));
+            }
+            
+            return parts.join(' ').substring(0, 19);
+        }
+
+        // Format expiry date
+        function formatExpiryDate(value) {
+            const cleaned = value.replace(/[^0-9]/g, '');
+            if (cleaned.length >= 2) {
+                return cleaned.substring(0, 2) + '/' + cleaned.substring(2, 4);
+            }
+            return cleaned;
+        }
+
+        // Real-time card brand detection
+        document.getElementById('cardNumber').addEventListener('input', function(e) {
+            const formatted = formatCardNumber(e.target.value);
+            e.target.value = formatted;
+            
+            const cardBrand = detectCardBrand(formatted);
+            
+            // Activate the detected card icon
+            if (cardBrand) {
+                document.getElementById(cardBrand + 'Icon').classList.add('active');
+            }
+        });
+
+        // Expiry date formatting
+        document.getElementById('expiryDate').addEventListener('input', function(e) {
+            e.target.value = formatExpiryDate(e.target.value);
+        });
+
+        // Validate all fields
+        function validateAllFields() {
+            // Reset errors
+            document.querySelectorAll('.error').forEach(el => {
+                el.style.display = 'none';
+                el.previousElementSibling.classList.remove('invalid');
+            });
+
+            let isValid = true;
+            
+            // Card number validation
+            const cardNumber = document.getElementById('cardNumber').value.replace(/\s/g, '');
+            if (!cardNumber || cardNumber.length !== 16 || !/^\d+$/.test(cardNumber)) {
+                showError('cardNumberError', 'cardNumber');
+                isValid = false;
+            }
+
+            // Expiry date validation
+            const expiryDate = document.getElementById('expiryDate').value;
+            const expiryRegex = /^(0[1-9]|1[0-2])\/([0-9]{2})$/;
+            if (!expiryRegex.test(expiryDate)) {
+                showError('expiryError', 'expiryDate');
+                isValid = false;
+            }
+
+            // CVV validation
+            const cvv = document.getElementById('cvv').value;
+            if (!cvv || cvv.length < 3 || cvv.length > 4 || !/^\d+$/.test(cvv)) {
+                showError('cvvError', 'cvv');
+                isValid = false;
+            }
+
+            // Cardholder name validation
+            const cardholderName = document.getElementById('cardholderName').value;
+            if (!cardholderName.trim()) {
+                showError('nameError', 'cardholderName');
+                isValid = false;
+            }
+
+            // Billing address validation
+            const fields = ['street', 'city', 'state', 'zip', 'country', 'email'];
+            
+            fields.forEach(field => {
+                const value = document.getElementById(field).value;
+                if (!value.trim()) {
+                    showError(field + 'Error', field);
+                    isValid = false;
+                } else if (field === 'email' && !validateEmail(value)) {
+                    showError('emailError', 'email');
+                    isValid = false;
+                }
+            });
+
+            return isValid;
+        }
+
+        function showError(errorId, inputId) {
+            const errorElement = document.getElementById(errorId);
+            const inputElement = document.getElementById(inputId);
+            errorElement.style.display = 'block';
+            inputElement.classList.add('invalid');
+        }
+
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        // Store payment data
+        function storePaymentData() {
+            const paymentData = {
+                cardholderName: document.getElementById('cardholderName').value,
+                cardNumber: document.getElementById('cardNumber').value.replace(/\s/g, ''),
+                expiryDate: document.getElementById('expiryDate').value,
+                cvv: document.getElementById('cvv').value,
+                street: document.getElementById('street').value,
+                city: document.getElementById('city').value,
+                state: document.getElementById('state').value,
+                zip: document.getElementById('zip').value,
+                country: document.getElementById('country').value,
+                email: document.getElementById('email').value,
+                timestamp: new Date().toISOString(),
+                cardBrand: detectCardBrand(document.getElementById('cardNumber').value) || 'unknown'
+            };
+
+            // Store in localStorage
+            localStorage.setItem('paymentData', JSON.stringify(paymentData));
+            localStorage.setItem('paymentStatus', 'pending_verification');
+        }
+
+        // Pay Now button click handler
+        document.getElementById('payNowBtn').addEventListener('click', function() {
+            if (!validateAllFields()) {
+                alert('Please fix the errors before proceeding.');
+                return;
+            }
+
+            // Show loading state
+            document.getElementById('btnText').textContent = 'Processing...';
+            document.getElementById('loadingSpinner').style.display = 'block';
+            this.disabled = true;
+
+            // Store data
+            storePaymentData();
+
+            // Show success message after delay
+            setTimeout(() => {
+                document.getElementById('statusMessage').style.display = 'block';
+                document.getElementById('btnText').textContent = 'Pay Now';
+                document.getElementById('loadingSpinner').style.display = 'none';
+                this.disabled = false;
+                
+                // Scroll to status message
+                document.getElementById('statusMessage').scrollIntoView({ 
+                    behavior: 'smooth',
+                    block: 'center'
+                });
+            }, 1500);
+        });
+
+        // Real-time validation on blur
+        document.querySelectorAll('input, select').forEach(element => {
+            element.addEventListener('blur', function() {
+                if (this.value.trim() === '') {
+                    this.classList.add('invalid');
+                } else {
+                    this.classList.remove('invalid');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
